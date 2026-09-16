@@ -243,14 +243,126 @@ trading,journal,stock,review,KOSPI,NASDAQ,multi account,trade log,investor,diary
 
 | 필드 | 값 |
 |---|---|
-| 버전 (Version) | `1.0.0` |
-| 빌드 (Build) | `1` (iOS는 CFBundleVersion) |
+| 버전 (Version) | `1.0.2` |
+| 빌드 (Build) | `4` (iOS는 CFBundleVersion) |
+| Android versionCode | `4` |
 | Copyright | `© 2026 [회사/개인명]` |
 | 카테고리 | Finance / Productivity |
 
 ---
 
-## 10. 출시 전 마지막 체크
+## 10. 프로모션 텍스트 (App Store Promotional Text)
+
+App Store Connect 전용. **심사 없이 언제든 수정 가능**하므로 최신 소식을 올려두면
+검색 결과/제품 페이지 상단에 노출된다. 제한 **170자**.
+
+### 한국어 (115자)
+```
+투자 분석 탭이 새로 생겼어요. 누적·일별·월별 손익 차트와 종목·전략·요일·계좌별 성과 분석을 한 화면에서. 증권사 계좌별로 관리하고, 종목은 초성만 쳐도 검색되며, 매매 내역은 엑셀로 내보낼 수 있어요.
+```
+
+### 영어 (148자)
+```
+New Analytics tab: cumulative, daily and monthly P&L charts plus per-stock, strategy and account breakdowns. Korean-initial search and Excel export.
+```
+
+> Play Store에는 프로모션 텍스트 필드가 없다. 대신 아래 릴리스 노트를 사용.
+
+---
+
+## 11. 이 버전에서 업그레이드된 사항 (What's New / 릴리스 노트)
+
+### iOS — What's New in This Version (4000자 제한)
+
+#### 한국어
+```
+■ 투자 분석 탭이 새로 생겼어요
+· 누적 손익 차트로 계좌 성장 흐름을 한눈에
+· 일별·월별 손익 막대 차트
+· 종목별 / 전략별 / 요일별 / 계좌별 성과 랭킹
+· 기간·결과·계좌 필터로 원하는 구간만 골라 분석
+
+■ 멀티 계좌 관리
+· 증권사별 계좌를 태그로 등록 (키움·미래에셋·토스·한국투자 프리셋)
+· 계좌마다 색상과 메모 지정
+· 전체 통합 집계와 계좌별 집계를 동시에
+
+■ 종목 검색이 빨라졌어요
+· 종목명, 티커, 한글 초성으로 즉시 검색 (예: "ㅅㅅㅈㅈ" → 삼성전자)
+· KOSPI·KOSDAQ·NASDAQ 종목 DB 내장, 매일 자동 업데이트
+
+■ 엑셀로 내보내기
+· 매매 내역을 CSV로 내보내 Excel·한셀·구글시트에서 바로 열기
+· 클립보드 복사와 미리보기 지원
+
+■ 매매 복기 캘린더
+· 달력에서 날짜별 매매를 확인하고 결과·상태로 필터링
+· 최신순 / 오래된순 정렬
+
+■ 진행중 포지션 관리
+· 보유 종목의 추가 매수와 부분 청산을 한 화면에서 기록
+
+※ 매매 알림(리마인더) 기능은 이번 버전에서 종료되었습니다.
+```
+
+#### 영어
+```
+■ New Analytics tab
+· Cumulative P&L chart to see your account grow
+· Daily and monthly P&L bar charts
+· Rankings by stock, strategy, weekday and account
+· Period, result and account filters
+
+■ Multi-account management
+· Register each brokerage account as a tag (Kiwoom, Mirae Asset, Toss, Korea Investment presets)
+· Assign a color and memo per account
+· Combined and per-account totals at the same time
+
+■ Faster stock search
+· Instant search by name, ticker or Korean initial consonants (e.g. "ㅅㅅㅈㅈ" → Samsung Electronics)
+· Bundled KOSPI/KOSDAQ/NASDAQ database with daily updates
+
+■ Export to Excel
+· Export your trade log to CSV and open it in Excel, Hancell or Google Sheets
+· Copy to clipboard with preview
+
+■ Trade review calendar
+· Browse trades by date and filter by result or state
+· Newest-first / oldest-first sorting
+
+■ Open position management
+· Add to or partially close a position from one screen
+
+Note: trade reminders have been removed in this version.
+```
+
+---
+
+## 12. Play Store 릴리스 노트 (500자 제한)
+
+### 한국어 (216자)
+```
+■ 투자 분석 탭 신설 — 누적/일별/월별 손익 차트, 종목·전략·요일·계좌별 성과
+■ 멀티 계좌 관리 — 증권사 계좌 태그, 색상·메모, 통합/개별 집계
+■ 종목 검색 개선 — 종목명·티커·한글 초성 검색, 매일 자동 업데이트
+■ 엑셀(CSV) 내보내기 — Excel·한셀·구글시트에서 바로 열기
+■ 매매 복기 캘린더 — 날짜별 매매 확인 및 필터
+※ 매매 알림 기능은 종료되었습니다.
+```
+
+### 영어 (445자)
+```
+■ New Analytics tab — cumulative/daily/monthly P&L charts, performance by stock, strategy, weekday and account
+■ Multi-account management — brokerage account tags, colors, memos, combined or per-account totals
+■ Better stock search — by name, ticker or Korean initials, updated daily
+■ Excel (CSV) export — opens in Excel, Hancell, Google Sheets
+■ Trade review calendar — browse and filter trades by date
+Note: trade reminders have been removed.
+```
+
+---
+
+## 13. 출시 전 마지막 체크
 
 - [ ] 메타데이터 한국어/영어 모두 검수 (오타/번역)
 - [ ] 스크린샷이 실제 앱 화면과 일치 (가짜/자리표시자 없음)
