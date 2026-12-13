@@ -10,6 +10,7 @@
 // narrowest grid cells and longest labels are actually exercised.
 
 import 'dart:io';
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -162,8 +163,10 @@ void main() {
   });
 
   const sizes = <(String, Size)>[
+    ('fold_cover', Size(320, 740)),
     ('phone', Size(390, 844)),
     ('foldable', Size(600, 800)),
+    ('fold_flex_short', Size(832, 420)),
     ('tablet', Size(1024, 1366)),
     ('wide', Size(1440, 900)),
   ];
@@ -269,4 +272,49 @@ void main() {
     expect(theme.appBarTheme.titleTextStyle!.fontSize, 22);
     expect(theme.navigationBarTheme.height, 68);
   });
+
+  testWidgets(
+    'dual-screen vertical hinge splits Home and Analytics without overflow',
+    (tester) async {
+      tester.view.physicalSize = const Size(844 * 2, 720 * 2);
+      tester.view.devicePixelRatio = 2.0;
+      addTearDown(tester.view.reset);
+      final provider = await seed(tester);
+
+      for (final screen in <Widget>[
+        const HomeScreen(),
+        const JournalScreen(),
+        const AnalyticsScreen(),
+      ]) {
+        await tester.pumpWidget(
+          wrap(
+            provider,
+            Builder(
+              builder: (context) {
+                final mq = MediaQuery.of(context);
+                return MediaQuery(
+                  data: mq.copyWith(
+                    displayFeatures: const [
+                      ui.DisplayFeature(
+                        bounds: Rect.fromLTWH(410, 0, 24, 720),
+                        type: ui.DisplayFeatureType.hinge,
+                        state: ui.DisplayFeatureState.postureFlat,
+                      ),
+                    ],
+                  ),
+                  child: screen,
+                );
+              },
+            ),
+          ),
+        );
+        await tester.pump(const Duration(milliseconds: 500));
+        expect(
+          tester.takeException(),
+          isNull,
+          reason: 'dual-screen hinge ${screen.runtimeType} overflowed',
+        );
+      }
+    },
+  );
 }

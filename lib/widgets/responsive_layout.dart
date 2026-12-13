@@ -74,6 +74,11 @@ class ResponsiveContainer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // When a dual-screen hinge is present, let the child span both panes so
+    // TwoPaneLayout can align panes cleanly to the physical hinge bounds.
+    if (findVerticalHinge(context) != null) {
+      return child;
+    }
     return LayoutBuilder(
       builder: (context, constraints) {
         final available = constraints.maxWidth;
@@ -212,14 +217,18 @@ class ResponsiveSheet {
       return showDialog<T>(
         context: context,
         builder: (dialogCtx) {
-          return Dialog(
-            insetPadding: const EdgeInsets.symmetric(
-              horizontal: 24,
-              vertical: 24,
-            ),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: _dialogMaxWidth),
-              child: Builder(builder: (ctx) => builder(ctx)),
+          // DisplayFeatureSubScreen keeps dialogs on a single pane when a
+          // foldable/dual-screen device has a central hinge or fold.
+          return DisplayFeatureSubScreen(
+            child: Dialog(
+              insetPadding: const EdgeInsets.symmetric(
+                horizontal: 24,
+                vertical: 24,
+              ),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: _dialogMaxWidth),
+                child: Builder(builder: (ctx) => builder(ctx)),
+              ),
             ),
           );
         },
@@ -230,6 +239,107 @@ class ResponsiveSheet {
       context: context,
       isScrollControlled: isScrollControlled,
       builder: builder,
+    );
+  }
+}
+
+/// Returns the bounding [Rect] (in logical screen coordinates) of a vertical
+/// hinge or fold [DisplayFeature] when the device is spanned across two
+/// panes, or `null` on standard single-pane screens.
+Rect? findVerticalHinge(BuildContext context) {
+  final size = MediaQuery.sizeOf(context);
+  for (final feature in MediaQuery.displayFeaturesOf(context)) {
+    final b = feature.bounds;
+    // A vertical seam sits strictly inside the horizontal span and runs most
+    // of the viewport height (hinge or vertical fold).
+    final isVerticalSeam =
+        b.height > b.width &&
+        b.left > 0 &&
+        b.right < size.width &&
+        b.height >= size.height * 0.5;
+    if (isVerticalSeam) return b;
+  }
+  return null;
+}
+
+/// True when the current viewport should render a side-by-side two-pane layout:
+/// either a dual-screen vertical hinge is present, or the window width is at
+/// least `expanded` (840 dp, e.g. large foldables / tablets / desktop) so each
+/// pane retains at least ~400 dp of breathing room.
+bool shouldUseTwoPane(BuildContext context) {
+  return findVerticalHinge(context) != null || context.isExpandedOrUp;
+}
+
+/// Hinge-aware two-pane container for foldable and dual-screen devices.
+///
+/// • When a physical vertical hinge/fold is detected via
+///   [MediaQuery.displayFeaturesOf], [startPane] and [endPane] are sized to
+///   align with the hinge boundaries so no card, chart, or label crosses the
+///   seam.
+/// • On wide single-screen devices (unfolded foldables ≥ 600 dp, tablets),
+///   [startPane] and [endPane] sit side-by-side in [startFlex]:[endFlex] ratio
+///   separated by [gap].
+class TwoPaneLayout extends StatelessWidget {
+  const TwoPaneLayout({
+    super.key,
+    required this.startPane,
+    required this.endPane,
+    this.startFlex = 1,
+    this.endFlex = 1,
+    this.gap = AppSpacing.xl,
+    this.padding = EdgeInsets.zero,
+    this.crossAxisAlignment = CrossAxisAlignment.stretch,
+  });
+
+  final Widget startPane;
+  final Widget endPane;
+  final int startFlex;
+  final int endFlex;
+  final double gap;
+  final EdgeInsetsGeometry padding;
+  final CrossAxisAlignment crossAxisAlignment;
+
+  @override
+  Widget build(BuildContext context) {
+    final hinge = findVerticalHinge(context);
+    final screenWidth = MediaQuery.sizeOf(context).width;
+
+    return Padding(
+      padding: padding,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          if (hinge != null && constraints.maxWidth.isFinite) {
+            // Estimate any leading chrome (e.g. NavigationRail) from the
+            // difference between total window width and available width.
+            final leadingInset = (screenWidth - constraints.maxWidth).clamp(
+              0.0,
+              screenWidth,
+            );
+            final seamWidth = hinge.width.clamp(16.0, 64.0);
+            final startWidth = (hinge.left - leadingInset).clamp(
+              180.0,
+              constraints.maxWidth - seamWidth - 180.0,
+            );
+            return Row(
+              crossAxisAlignment: crossAxisAlignment,
+              children: [
+                SizedBox(width: startWidth, child: startPane),
+                SizedBox(width: seamWidth),
+                Expanded(child: endPane),
+              ],
+            );
+          }
+
+          return Row(
+            crossAxisAlignment: crossAxisAlignment,
+            children: [
+              Expanded(flex: startFlex, child: startPane),
+              SizedBox(width: gap),
+              Expanded(flex: endFlex, child: endPane),
+            ],
+          );
+        },
+      ),
     );
   }
 }

@@ -7,7 +7,6 @@ import '../models/stock.dart';
 import '../models/trade_entry.dart';
 import '../providers/trade_provider.dart';
 import '../theme/app_theme.dart';
-import '../utils/responsive.dart';
 import 'responsive_layout.dart';
 import 'trade_detail_screen.dart';
 import '../screens/add_trade_screen.dart';
@@ -108,44 +107,46 @@ class _ReviewCalendarPanelState extends State<ReviewCalendarPanel> {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
 
-    if (context.isExpandedOrUp) {
+    if (shouldUseTwoPane(context)) {
       return Container(
         color: bgColor,
         child: SafeArea(
-          child: Row(
-            children: [
-              Expanded(
-                flex: 3,
-                child: _buildCalendar(
-                  l10n: l10n,
-                  provider: provider,
-                  entries: entries,
-                  today: today,
-                  cardColor: cardColor,
-                  textColor: textColor,
-                  subColor: subColor,
-                  borderColor: borderColor,
-                  cellHeight: 56,
-                ),
+          child: ResponsiveContainer(
+            child: TwoPaneLayout(
+              startFlex: 3,
+              endFlex: 2,
+              gap: 0,
+              startPane: ListView(
+                padding: const EdgeInsets.only(bottom: AppSpacing.xxxl),
+                children: [
+                  _buildFilterRow(context, l10n, textColor, subColor),
+                  _buildCalendar(
+                    l10n: l10n,
+                    provider: provider,
+                    entries: entries,
+                    today: today,
+                    cardColor: cardColor,
+                    textColor: textColor,
+                    subColor: subColor,
+                    borderColor: borderColor,
+                    cellHeight: 54,
+                  ),
+                ],
               ),
-              const VerticalDivider(width: 1),
-              Expanded(
-                flex: 2,
-                child: ListView(
-                  padding: const EdgeInsets.only(bottom: AppSpacing.xxxl),
-                  children: [
-                    _buildSelectedDayContent(
-                      context,
-                      entries,
-                      cardColor,
-                      textColor,
-                      subColor,
-                      borderColor,
-                    ),
-                  ],
-                ),
+              endPane: ListView(
+                padding: const EdgeInsets.only(bottom: AppSpacing.xxxl),
+                children: [
+                  _buildSelectedDayContent(
+                    context,
+                    entries,
+                    cardColor,
+                    textColor,
+                    subColor,
+                    borderColor,
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
         ),
       );

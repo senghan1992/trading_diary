@@ -110,57 +110,63 @@ class DailyPnLBarChart extends StatelessWidget {
             color: AppColors.surface,
             borderRadius: BorderRadius.circular(AppRadius.sm),
           ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    '매매 $winDays일 수익',
-                    style: TextStyle(
-                      color: upColor,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  Text(
-                    ' · $lossDays일 손실',
-                    style: TextStyle(
-                      color: downColor,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ],
-              ),
-              if (maxGain > 0 || maxLoss < 0)
+          child: SizedBox(
+            width: double.infinity,
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 10,
+              runSpacing: 4,
+              children: [
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    if (maxGain > 0) ...[
-                      Text(
-                        '최고 +${_formatShortMoney(maxGain)}',
-                        style: TextStyle(
-                          color: upColor,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
-                        ),
+                    Text(
+                      '매매 $winDays일 수익',
+                      style: TextStyle(
+                        color: upColor,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
                       ),
-                      const SizedBox(width: 8),
-                    ],
-                    if (maxLoss < 0)
-                      Text(
-                        '최대 -${_formatShortMoney(maxLoss.abs())}',
-                        style: TextStyle(
-                          color: downColor,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
-                        ),
+                    ),
+                    Text(
+                      ' · $lossDays일 손실',
+                      style: TextStyle(
+                        color: downColor,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
                       ),
+                    ),
                   ],
                 ),
-            ],
+                if (maxGain > 0 || maxLoss < 0)
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (maxGain > 0) ...[
+                        Text(
+                          '최고 +${_formatShortMoney(maxGain)}',
+                          style: TextStyle(
+                            color: upColor,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                      ],
+                      if (maxLoss < 0)
+                        Text(
+                          '최대 -${_formatShortMoney(maxLoss.abs())}',
+                          style: TextStyle(
+                            color: downColor,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                    ],
+                  ),
+              ],
+            ),
           ),
         ),
 

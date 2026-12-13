@@ -122,7 +122,13 @@ class _AnalyticsScreenState extends State<AnalyticsScreen>
                         children: [
                           const Icon(Icons.bar_chart_rounded, size: 18),
                           const SizedBox(width: 6),
-                          Text(l10n.tabAnalyticsSummary),
+                          Flexible(
+                            child: Text(
+                              l10n.tabAnalyticsSummary,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
                         ],
                       ),
                     ),
@@ -133,7 +139,13 @@ class _AnalyticsScreenState extends State<AnalyticsScreen>
                         children: [
                           const Icon(Icons.calendar_month_rounded, size: 18),
                           const SizedBox(width: 6),
-                          Text(l10n.tabTradeCalendar),
+                          Flexible(
+                            child: Text(
+                              l10n.tabTradeCalendar,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
                         ],
                       ),
                     ),
@@ -212,6 +224,78 @@ class _AnalyticsScreenState extends State<AnalyticsScreen>
 
     if (!hasData) {
       return _buildEmptyState(subColor);
+    }
+
+    if (shouldUseTwoPane(context)) {
+      return TwoPaneLayout(
+        startFlex: 1,
+        endFlex: 1,
+        gap: 0,
+        startPane: ListView(
+          padding: const EdgeInsets.only(bottom: AppSpacing.xxxl),
+          children: [
+            _buildFilterBar(textColor, subColor, borderColor),
+            const SizedBox(height: AppSpacing.md),
+            _buildHeroSummaryCard(
+              summary: summary,
+              upColor: upColor,
+              downColor: downColor,
+              cardColor: cardColor,
+              textColor: textColor,
+              subColor: subColor,
+              borderColor: borderColor,
+            ),
+            const SizedBox(height: AppSpacing.lg),
+            _buildTrendChartCard(
+              cumulative: cumulative,
+              monthly: monthlyRows,
+              upColor: upColor,
+              downColor: downColor,
+              cardColor: cardColor,
+              textColor: textColor,
+              subColor: subColor,
+              borderColor: borderColor,
+            ),
+          ],
+        ),
+        endPane: ListView(
+          padding: const EdgeInsets.only(bottom: AppSpacing.xxxl),
+          children: [
+            if (summary.bestTrade != null || summary.worstTrade != null) ...[
+              _buildTradeHighlights(
+                summary: summary,
+                upColor: upColor,
+                downColor: downColor,
+                cardColor: cardColor,
+                textColor: textColor,
+                subColor: subColor,
+                borderColor: borderColor,
+              ),
+              const SizedBox(height: AppSpacing.lg),
+            ],
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+              child: StockPerformanceList(
+                rows: stockRows,
+                upColor: upColor,
+                downColor: downColor,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.lg),
+            _buildDeepDiveSection(
+              accountRows: accountRows,
+              strategyRows: strategyRows,
+              weekdayRows: weekdayRows,
+              upColor: upColor,
+              downColor: downColor,
+              cardColor: cardColor,
+              textColor: textColor,
+              subColor: subColor,
+              borderColor: borderColor,
+            ),
+          ],
+        ),
+      );
     }
 
     return ListView(
@@ -871,12 +955,16 @@ class _AnalyticsScreenState extends State<AnalyticsScreen>
                       children: [
                         Icon(icon, size: 14, color: color),
                         const SizedBox(width: 4),
-                        Text(
-                          label,
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w700,
-                            color: color,
+                        Flexible(
+                          child: Text(
+                            label,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                              color: color,
+                            ),
                           ),
                         ),
                       ],

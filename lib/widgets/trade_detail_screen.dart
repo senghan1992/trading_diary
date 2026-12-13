@@ -103,6 +103,57 @@ class _TradeDetailScreenState extends State<TradeDetailScreen>
     final notes = provider.getNotesForTrade(currentTrade.id);
     final thesisNotes = notes.where((n) => n.category == 'thesis').toList();
 
+    if (shouldUseTwoPane(context)) {
+      return TwoPaneLayout(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        startPane: ListView(
+          padding: const EdgeInsets.symmetric(vertical: 16),
+          children: [
+            _buildSummaryCard(currentTrade, l10n, formatter, isWin, resultColor),
+            if (!currentTrade.isClosed) ...[
+              const SizedBox(height: 12),
+              _buildQuickActionButtons(context, currentTrade, upColor, downColor),
+            ],
+            const SizedBox(height: 20),
+            _buildExecutionHistoryCard(
+              context,
+              currentTrade,
+              l10n,
+              formatter,
+              upColor,
+              downColor,
+            ),
+          ],
+        ),
+        endPane: ListView(
+          padding: const EdgeInsets.symmetric(vertical: 16),
+          children: [
+            TradeVisualizerCard(
+              trade: currentTrade,
+              upColor: upColor,
+              downColor: downColor,
+              accountTag: _accountTag,
+              accountColor: _resolveAccountColor(),
+            ),
+            const SizedBox(height: 20),
+            if (currentTrade.reason != null && currentTrade.reason!.isNotEmpty) ...[
+              _buildInfoCard(
+                l10n.tradeReasonLabel,
+                currentTrade.reason!,
+                Icons.lightbulb_outline,
+                AppColors.orange,
+              ),
+              const SizedBox(height: 16),
+            ],
+            if (thesisNotes.isNotEmpty) ...[
+              _buildNotesSection(l10n.tradeIdeaLabel, thesisNotes),
+              const SizedBox(height: 16),
+            ],
+          ],
+        ),
+      );
+    }
+
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
       child: Column(
@@ -309,12 +360,16 @@ class _TradeDetailScreenState extends State<TradeDetailScreen>
           children: [
             Icon(Icons.schedule, size: 12, color: AppColors.accent),
             const SizedBox(width: 4),
-            Text(
-              '$dayText · ${formatter.format(heldQty)}주',
-              style: TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.w700,
-                color: AppColors.accent,
+            Flexible(
+              child: Text(
+                '$dayText · ${formatter.format(heldQty)}주',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.accent,
+                ),
               ),
             ),
           ],
@@ -339,29 +394,34 @@ class _TradeDetailScreenState extends State<TradeDetailScreen>
           Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  _buildBadge(statusText, resultColor),
-                  const SizedBox(height: 8),
-                  Text(
-                    currentTrade.stockSymbol,
-                    style: TextStyle(
-                      color: AppColors.textMuted,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w500,
+              Flexible(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    _buildBadge(statusText, resultColor),
+                    const SizedBox(height: 8),
+                    Text(
+                      currentTrade.stockSymbol,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: AppColors.textMuted,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 8),
-                  _buildAccountBadge(l10n),
-                ],
+                    const SizedBox(height: 8),
+                    _buildAccountBadge(l10n),
+                  ],
+                ),
               ),
-              const Spacer(),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                mainAxisSize: MainAxisSize.min,
-                children: [
+              const SizedBox(width: 12),
+              Flexible(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
                   Text(
                     headerCategoryLabel,
                     style: TextStyle(
@@ -388,8 +448,9 @@ class _TradeDetailScreenState extends State<TradeDetailScreen>
                     ),
                   ),
                   const SizedBox(height: 4),
-                  headerSubWidget,
-                ],
+                    headerSubWidget,
+                  ],
+                ),
               ),
             ],
           ),
@@ -657,68 +718,94 @@ class _TradeDetailScreenState extends State<TradeDetailScreen>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                        decoration: BoxDecoration(
-                          color: upColor.withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(6),
+                  SizedBox(
+                    width: double.infinity,
+                    child: Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 8,
+                      runSpacing: 4,
+                      children: [
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                              decoration: BoxDecoration(
+                                color: upColor.withValues(alpha: 0.12),
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                              child: Text(
+                                '1차 매수 (진입)',
+                                style: TextStyle(
+                                  color: upColor,
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Flexible(
+                              child: Text(
+                                DateFormat('yyyy.MM.dd').format(currentTrade.entryDate),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(color: AppColors.textMuted, fontSize: 12),
+                              ),
+                            ),
+                          ],
                         ),
-                        child: Text(
-                          '1차 매수 (진입)',
-                          style: TextStyle(
-                            color: upColor,
-                            fontSize: 11,
-                            fontWeight: FontWeight.w800,
-                          ),
+                        Text(
+                          '$symbol${formatter.format(currentTrade.entryPrice.round())} · ${formatter.format(currentTrade.quantity)}주',
+                          style: TextStyle(color: AppColors.text, fontSize: 13, fontWeight: FontWeight.w700),
                         ),
-                      ),
-                      const SizedBox(width: 8),
-                      Text(
-                        DateFormat('yyyy.MM.dd').format(currentTrade.entryDate),
-                        style: TextStyle(color: AppColors.textMuted, fontSize: 12),
-                      ),
-                      const Spacer(),
-                      Text(
-                        '$symbol${formatter.format(currentTrade.entryPrice.round())} · ${formatter.format(currentTrade.quantity)}주',
-                        style: TextStyle(color: AppColors.text, fontSize: 13, fontWeight: FontWeight.w700),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                   if (currentTrade.isClosed && currentTrade.exitPrice != null) ...[
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 8),
                       child: Container(width: 2, height: 16, color: AppColors.border),
                     ),
-                    Row(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                          decoration: BoxDecoration(
-                            color: downColor.withValues(alpha: 0.12),
-                            borderRadius: BorderRadius.circular(6),
+                    SizedBox(
+                      width: double.infinity,
+                      child: Wrap(
+                        alignment: WrapAlignment.spaceBetween,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: 8,
+                        runSpacing: 4,
+                        children: [
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                decoration: BoxDecoration(
+                                  color: downColor.withValues(alpha: 0.12),
+                                  borderRadius: BorderRadius.circular(6),
+                                ),
+                                child: Text(
+                                  '전량 매도 (청산)',
+                                  style: TextStyle(
+                                    color: downColor,
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Text(
+                                currentTrade.exitDate != null ? DateFormat('yyyy.MM.dd').format(currentTrade.exitDate!) : '',
+                                style: TextStyle(color: AppColors.textMuted, fontSize: 12),
+                              ),
+                            ],
                           ),
-                          child: Text(
-                            '전량 매도 (청산)',
-                            style: TextStyle(
-                              color: downColor,
-                              fontSize: 11,
-                              fontWeight: FontWeight.w800,
-                            ),
+                          Text(
+                            '$symbol${formatter.format(currentTrade.exitPrice!.round())} · ${formatter.format(currentTrade.quantity)}주',
+                            style: TextStyle(color: AppColors.text, fontSize: 13, fontWeight: FontWeight.w700),
                           ),
-                        ),
-                        const SizedBox(width: 8),
-                        Text(
-                          currentTrade.exitDate != null ? DateFormat('yyyy.MM.dd').format(currentTrade.exitDate!) : '',
-                          style: TextStyle(color: AppColors.textMuted, fontSize: 12),
-                        ),
-                        const Spacer(),
-                        Text(
-                          '$symbol${formatter.format(currentTrade.exitPrice!.round())} · ${formatter.format(currentTrade.quantity)}주',
-                          style: TextStyle(color: AppColors.text, fontSize: 13, fontWeight: FontWeight.w700),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ],
                 ],
@@ -2168,17 +2255,25 @@ class TradeVisualizerCard extends StatelessWidget {
           const SizedBox(height: 3),
           Row(
             children: [
-              Text(
-                label,
-                style: TextStyle(color: AppColors.textMuted, fontSize: 11),
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(color: AppColors.textMuted, fontSize: 11),
+                ),
               ),
               if (hint != null) ...[
                 const SizedBox(width: 4),
-                Text(
-                  hint,
-                  style: TextStyle(
-                    color: AppColors.textMuted.withValues(alpha: 0.7),
-                    fontSize: 10,
+                Flexible(
+                  child: Text(
+                    hint,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: AppColors.textMuted.withValues(alpha: 0.7),
+                      fontSize: 10,
+                    ),
                   ),
                 ),
               ],

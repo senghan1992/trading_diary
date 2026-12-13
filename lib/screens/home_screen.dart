@@ -50,32 +50,74 @@ class HomeScreen extends StatelessWidget {
           tradeProvider.loadTrades();
         },
         child: ResponsiveContainer(
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.lg,
-              AppSpacing.sm,
-              AppSpacing.lg,
-              AppSpacing.xxl + 32,
-            ),
-            children: [
-              _buildPortfolioHero(context, tradeProvider),
-              const SizedBox(height: AppSpacing.xl),
-              _buildAccountsStrip(context, tradeProvider, themeProvider),
-              const SizedBox(height: AppSpacing.xl),
-              _buildQuickActions(context, tradeProvider),
-              const SizedBox(height: AppSpacing.xl),
-              if (tradeProvider.trades.isEmpty)
-                _buildFirstRunCard(context)
-              else ...[
-                _buildStatsGrid(context, tradeProvider),
-                const SizedBox(height: AppSpacing.xl),
-                _buildOpenPositions(context, tradeProvider),
-                const SizedBox(height: AppSpacing.xl),
-                _buildRecentTrades(context, tradeProvider, themeProvider),
-              ],
-              const SizedBox(height: AppSpacing.xl),
-            ],
-          ),
+          child: shouldUseTwoPane(context)
+              ? TwoPaneLayout(
+                  startFlex: 10,
+                  endFlex: 11,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.lg,
+                  ),
+                  startPane: ListView(
+                    padding: const EdgeInsets.only(
+                      top: AppSpacing.sm,
+                      bottom: AppSpacing.xxl + 32,
+                    ),
+                    children: [
+                      _buildPortfolioHero(context, tradeProvider),
+                      const SizedBox(height: AppSpacing.xl),
+                      _buildAccountsStrip(context, tradeProvider, themeProvider),
+                      const SizedBox(height: AppSpacing.xl),
+                      _buildQuickActions(context, tradeProvider),
+                    ],
+                  ),
+                  endPane: ListView(
+                    padding: const EdgeInsets.only(
+                      top: AppSpacing.sm,
+                      bottom: AppSpacing.xxl + 32,
+                    ),
+                    children: [
+                      if (tradeProvider.trades.isEmpty)
+                        _buildFirstRunCard(context)
+                      else ...[
+                        _buildStatsGrid(context, tradeProvider),
+                        const SizedBox(height: AppSpacing.xl),
+                        _buildOpenPositions(context, tradeProvider),
+                        const SizedBox(height: AppSpacing.xl),
+                        _buildRecentTrades(
+                          context,
+                          tradeProvider,
+                          themeProvider,
+                        ),
+                      ],
+                    ],
+                  ),
+                )
+              : ListView(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.lg,
+                    AppSpacing.sm,
+                    AppSpacing.lg,
+                    AppSpacing.xxl + 32,
+                  ),
+                  children: [
+                    _buildPortfolioHero(context, tradeProvider),
+                    const SizedBox(height: AppSpacing.xl),
+                    _buildAccountsStrip(context, tradeProvider, themeProvider),
+                    const SizedBox(height: AppSpacing.xl),
+                    _buildQuickActions(context, tradeProvider),
+                    const SizedBox(height: AppSpacing.xl),
+                    if (tradeProvider.trades.isEmpty)
+                      _buildFirstRunCard(context)
+                    else ...[
+                      _buildStatsGrid(context, tradeProvider),
+                      const SizedBox(height: AppSpacing.xl),
+                      _buildOpenPositions(context, tradeProvider),
+                      const SizedBox(height: AppSpacing.xl),
+                      _buildRecentTrades(context, tradeProvider, themeProvider),
+                    ],
+                    const SizedBox(height: AppSpacing.xl),
+                  ],
+                ),
         ),
       ),
     );
@@ -798,20 +840,21 @@ class HomeScreen extends StatelessWidget {
       context,
       title: l10n.openPosition,
       count: positions.length,
-      child: isTablet
-          ? LayoutBuilder(
-              builder: (context, constraints) {
-                final itemWidth = (constraints.maxWidth - AppSpacing.sm) / 2;
-                return Wrap(
-                  spacing: AppSpacing.sm,
-                  runSpacing: AppSpacing.sm,
-                  children: items
-                      .map((item) => SizedBox(width: itemWidth, child: item))
-                      .toList(),
-                );
-              },
-            )
-          : Column(children: items),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          if (constraints.maxWidth < 520) {
+            return Column(children: items);
+          }
+          final itemWidth = (constraints.maxWidth - AppSpacing.sm) / 2;
+          return Wrap(
+            spacing: AppSpacing.sm,
+            runSpacing: AppSpacing.sm,
+            children: items
+                .map((item) => SizedBox(width: itemWidth, child: item))
+                .toList(),
+          );
+        },
+      ),
     );
   }
 
@@ -914,16 +957,28 @@ class HomeScreen extends StatelessWidget {
   ) {
     final l10n = AppLocalizations.of(context)!;
     final recent = provider.closedPositions.take(5).toList();
-    final isTablet = context.isExpandedOrUp;
 
     return _buildSectionCard(
       context,
       title: l10n.recentTrades,
       child: recent.isEmpty
           ? _buildInlineEmpty(l10n.noTradesYet, AppColors.textMuted)
-          : isTablet
-          ? LayoutBuilder(
+          : LayoutBuilder(
               builder: (context, constraints) {
+                if (constraints.maxWidth < 520) {
+                  return Column(
+                    children: recent
+                        .map(
+                          (trade) => _buildTradeRow(
+                            context,
+                            provider,
+                            trade,
+                            themeProvider,
+                          ),
+                        )
+                        .toList(),
+                  );
+                }
                 final itemWidth = (constraints.maxWidth - AppSpacing.sm) / 2;
                 return Wrap(
                   spacing: AppSpacing.sm,
@@ -943,14 +998,6 @@ class HomeScreen extends StatelessWidget {
                       .toList(),
                 );
               },
-            )
-          : Column(
-              children: recent
-                  .map(
-                    (trade) =>
-                        _buildTradeRow(context, provider, trade, themeProvider),
-                  )
-                  .toList(),
             ),
     );
   }

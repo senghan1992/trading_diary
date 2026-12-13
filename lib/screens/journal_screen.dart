@@ -282,6 +282,39 @@ class _JournalScreenState extends State<JournalScreen> {
     List<TradeEntry> trades,
     Widget Function(BuildContext, TradeEntry) itemBuilder,
   ) {
+    if (findVerticalHinge(context) != null) {
+      final leftTrades = <TradeEntry>[];
+      final rightTrades = <TradeEntry>[];
+      for (var i = 0; i < trades.length; i++) {
+        (i.isEven ? leftTrades : rightTrades).add(trades[i]);
+      }
+      return SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),
+        child: TwoPaneLayout(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          startPane: Column(
+            children: leftTrades
+                .map(
+                  (t) => Padding(
+                    padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                    child: itemBuilder(context, t),
+                  ),
+                )
+                .toList(),
+          ),
+          endPane: Column(
+            children: rightTrades
+                .map(
+                  (t) => Padding(
+                    padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                    child: itemBuilder(context, t),
+                  ),
+                )
+                .toList(),
+          ),
+        ),
+      );
+    }
     if (context.isMediumOrUp) {
       // Tablet grid. Trade cards stack a header row + close button/info
       // chips + an optional one-line reason preview, so we use a generous
@@ -512,39 +545,42 @@ class _JournalScreenState extends State<JournalScreen> {
                   ],
                 ),
               ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(
-                      formatTradeMoney(
-                        trade.entryPrice * trade.quantity,
-                        trade.market ??
-                            inferMarketFromSymbol(trade.stockSymbol),
-                      ),
-                      maxLines: 1,
-                      style:  TextStyle(
-                        color: AppColors.text,
-                        fontWeight: FontWeight.w800,
-                        fontSize: 16,
-                        letterSpacing: -0.2,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(
-                      '${trade.quantity}${l10n.sharesUnit} @ ${formatter.format(trade.entryPrice)}',
-                      maxLines: 1,
-                      style:  TextStyle(
-                        color: AppColors.textMuted,
-                        fontSize: 11,
+              const SizedBox(width: AppSpacing.sm),
+              Flexible(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        formatTradeMoney(
+                          trade.entryPrice * trade.quantity,
+                          trade.market ??
+                              inferMarketFromSymbol(trade.stockSymbol),
+                        ),
+                        maxLines: 1,
+                        style:  TextStyle(
+                          color: AppColors.text,
+                          fontWeight: FontWeight.w800,
+                          fontSize: 16,
+                          letterSpacing: -0.2,
+                        ),
                       ),
                     ),
-                  ),
-                ],
+                    const SizedBox(height: 2),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        '${trade.quantity}${l10n.sharesUnit} @ ${formatter.format(trade.entryPrice)}',
+                        maxLines: 1,
+                        style:  TextStyle(
+                          color: AppColors.textMuted,
+                          fontSize: 11,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ],
           ),

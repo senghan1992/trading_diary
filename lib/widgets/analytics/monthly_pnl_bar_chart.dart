@@ -110,57 +110,63 @@ class MonthlyPnLBarChart extends StatelessWidget {
             color: AppColors.surface,
             borderRadius: BorderRadius.circular(AppRadius.sm),
           ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    '흑자 $profitMonths개월',
-                    style: TextStyle(
-                      color: upColor,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  Text(
-                    ' · 적자 $lossMonths개월',
-                    style: TextStyle(
-                      color: downColor,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ],
-              ),
-              if (maxProfitMonth > 0 || maxLossMonth < 0)
+          child: SizedBox(
+            width: double.infinity,
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 10,
+              runSpacing: 4,
+              children: [
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    if (maxProfitMonth > 0) ...[
-                      Text(
-                        '최고 +${_shortMoney(maxProfitMonth)}',
-                        style: TextStyle(
-                          color: upColor,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
-                        ),
+                    Text(
+                      '흑자 $profitMonths개월',
+                      style: TextStyle(
+                        color: upColor,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
                       ),
-                      const SizedBox(width: 8),
-                    ],
-                    if (maxLossMonth < 0)
-                      Text(
-                        '최대 -${_shortMoney(maxLossMonth.abs())}',
-                        style: TextStyle(
-                          color: downColor,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
-                        ),
+                    ),
+                    Text(
+                      ' · 적자 $lossMonths개월',
+                      style: TextStyle(
+                        color: downColor,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
                       ),
+                    ),
                   ],
                 ),
-            ],
+                if (maxProfitMonth > 0 || maxLossMonth < 0)
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (maxProfitMonth > 0) ...[
+                        Text(
+                          '최고 +${_shortMoney(maxProfitMonth)}',
+                          style: TextStyle(
+                            color: upColor,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                      ],
+                      if (maxLossMonth < 0)
+                        Text(
+                          '최대 -${_shortMoney(maxLossMonth.abs())}',
+                          style: TextStyle(
+                            color: downColor,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                    ],
+                  ),
+              ],
+            ),
           ),
         ),
 

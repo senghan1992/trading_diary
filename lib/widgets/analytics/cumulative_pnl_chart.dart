@@ -93,53 +93,59 @@ class CumulativePnLChart extends StatelessWidget {
             color: AppColors.surface,
             borderRadius: BorderRadius.circular(AppRadius.sm),
           ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    '누적 실현: ',
-                    style: TextStyle(
-                      color: labelColor,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600,
+          child: SizedBox(
+            width: double.infinity,
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 10,
+              runSpacing: 4,
+              children: [
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      '누적 실현: ',
+                      style: TextStyle(
+                        color: labelColor,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
-                  ),
-                  Text(
-                    '${latestPnL >= 0 ? '+' : ''}${_shortMoney(latestPnL)}',
-                    style: TextStyle(
-                      color: lineColor,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w800,
+                    Text(
+                      '${latestPnL >= 0 ? '+' : ''}${_shortMoney(latestPnL)}',
+                      style: TextStyle(
+                        color: lineColor,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
-                  ),
-                ],
-              ),
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    '최고 +${_shortMoney(actualMax)}',
-                    style: TextStyle(
-                      color: actualMax > 0 ? upColor : labelColor,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600,
+                  ],
+                ),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      '최고 +${_shortMoney(actualMax)}',
+                      style: TextStyle(
+                        color: actualMax > 0 ? upColor : labelColor,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 8),
-                  Text(
-                    '최저 ${_shortMoney(actualMin)}',
-                    style: TextStyle(
-                      color: actualMin < 0 ? downColor : labelColor,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600,
+                    const SizedBox(width: 8),
+                    Text(
+                      '최저 ${_shortMoney(actualMin)}',
+                      style: TextStyle(
+                        color: actualMin < 0 ? downColor : labelColor,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
-                  ),
-                ],
-              ),
-            ],
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
 
